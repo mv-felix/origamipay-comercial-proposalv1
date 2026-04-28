@@ -3587,12 +3587,18 @@ body::before{
     const next = slides[idx];
     next.classList.remove('prev');
 
-    // Force animation reset: reset scroll, force reflow, then add active class
-    // This re-triggers the fade-up animations on every visit
+    // Force animation reset on the slide and each .fade-up child individually.
+    // Relying on parent reflow alone is unreliable — browsers may cache the
+    // animation state on children. We must reset animation on each element directly.
     next.scrollTop = 0;
     next.classList.remove('active');
-    // Trigger reflow — reading offsetHeight forces the browser to recalculate
-    void next.offsetHeight;
+
+    // Disable animation on all fade-up children, flush with reflow, then restore.
+    const fadeEls = next.querySelectorAll('.fade-up');
+    fadeEls.forEach(function(el){ el.style.animation = 'none'; });
+    void next.offsetHeight; // force reflow
+    fadeEls.forEach(function(el){ el.style.animation = ''; });
+
     next.classList.add('active');
 
     counter.textContent = String(idx + 1).padStart(2, '0');
